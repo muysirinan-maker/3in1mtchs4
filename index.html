@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>All-in-One Production & Maintenance System</title>
+    <!-- โหลด Library ทุกอย่างร่วมกันอย่างมีประสิทธิภาพ -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { 
+            font-family: 'Prompt', 'Sarabun', sans-serif; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        select, input, button, textarea {
+            font-size: 16px !important;
+        }
+        @media (min-width: 640px) {
+            select, input, button, textarea {
+                font-size: 0.875rem !important;
+            }
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased flex flex-col pb-20 sm:pb-0">
+
+    <!-- แถบเมนูด้านบนของระบบ All-in-One ( sticky top ) -->
+    <nav class="bg-slate-800 text-white p-3 sm:p-4 sticky top-0 z-50 shadow-md">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2 sm:gap-3">
+            <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🏭</span>
+                    <span class="font-bold text-base sm:text-lg tracking-wide">All-In-One Industrial Suite</span>
+                </div>
+            </div>
+            
+            <!-- Tab Navigation Top for Desktop / Tablet -->
+            <div class="hidden sm:flex gap-1.5 sm:gap-2 w-full sm:w-auto overflow-x-auto no-scrollbar py-1">
+                <button onclick="showPage('repair')" class="nav-tab text-slate-300 hover:text-blue-300 px-3 py-2 transition-all text-xs sm:text-sm rounded-xl hover:bg-slate-700 whitespace-nowrap flex items-center gap-1">🔧 ระบบแจ้งซ่อม</button>
+                <button onclick="showPage('staff')" class="nav-tab text-slate-300 hover:text-blue-300 px-3 py-2 transition-all text-xs sm:text-sm rounded-xl hover:bg-slate-700 whitespace-nowrap flex items-center gap-1">👥 ระบบบันทึกพนักงาน</button>
+                <button onclick="showPage('production')" class="nav-tab text-blue-300 border-b-2 border-blue-400 font-bold px-3 py-2 transition-all text-xs sm:text-sm rounded-xl hover:bg-slate-700 whitespace-nowrap flex items-center gap-1">📊 ระบบบันทึกยอดผลิต</button>
+                <button onclick="showPage('oee')" class="nav-tab text-slate-300 hover:text-blue-300 px-3 py-2 transition-all text-xs sm:text-sm rounded-xl hover:bg-slate-700 whitespace-nowrap flex items-center gap-1">⚙️ คำนวณ OEE</button>
+                <button onclick="showPage('opl')" class="nav-tab text-slate-300 hover:text-blue-300 px-3 py-2 transition-all text-xs sm:text-sm rounded-xl hover:bg-slate-700 whitespace-nowrap flex items-center gap-1">📖 บทเรียน OPL</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Bottom Navigation Bar -->
+    <div class="sm:hidden fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-800 text-slate-400 flex justify-around items-center z-50 px-2 py-2 shadow-lg backdrop-blur-lg bg-opacity-95">
+        <button onclick="showPage('repair')" class="mobile-nav-btn active flex-1 flex flex-col items-center justify-center py-1 text-slate-400 focus:outline-none" id="mobile-nav-repair">
+            <span class="text-lg">🔧</span>
+            <span class="text-[10px] mt-0.5 font-medium">แจ้งซ่อม</span>
+        </button>
+        <button onclick="showPage('staff')" class="mobile-nav-btn flex-1 flex flex-col items-center justify-center py-1 text-slate-400 focus:outline-none" id="mobile-nav-staff">
+            <span class="text-lg">👥</span>
+            <span class="text-[10px] mt-0.5 font-medium">พนักงาน</span>
+        </button>
+        <button onclick="showPage('production')" class="mobile-nav-btn flex-1 flex flex-col items-center justify-center py-1 text-slate-400 focus:outline-none" id="mobile-nav-production">
+            <span class="text-lg">📊</span>
+            <span class="text-[10px] mt-0.5 font-medium">ยอดผลิต</span>
+        </button>
+        <button onclick="showPage('oee')" class="mobile-nav-btn flex-1 flex flex-col items-center justify-center py-1 text-slate-400 focus:outline-none" id="mobile-nav-oee">
+            <span class="text-lg">⚙️</span>
+            <span class="text-[10px] mt-0.5 font-medium">OEE</span>
+        </button>
+        <button onclick="showPage('opl')" class="mobile-nav-btn flex-1 flex flex-col items-center justify-center py-1 text-slate-400 focus:outline-none" id="mobile-nav-opl">
+            <span class="text-lg">📖</span>
+            <span class="text-[10px] mt-0.5 font-medium">OPL</span>
+        </button>
+    </div>
+
+    <div id="app-container" class="flex-1 w-full">
+        
+        <!-- ================= หน้าที่ 1: ระบบแจ้งซ่อม ================= -->
+        <section id="repair-section" class="page-content py-4 sm:py-6 px-3 sm:px-6 hidden">
+            <div class="max-w-7xl mx-auto space-y-4 sm:space-y-6">
+                <header class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white p-4 sm:p-6 rounded-2xl shadow-md flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <h1 class="text-xl sm:text-2xl md:text-3xl font-bold">ระบบแจ้งซ่อม & บันทึกงานช่าง</h1>
+                        <p class="text-blue-100 text-xs sm:text-sm mt-1">แจ้งเตือนช่างไปยัง Telegram พร้อมแดชบอร์ดและกราฟวิเคราะห์ Breakdown</p>
+                    </div>
+                    <div id="live-clock" class="w-full sm:w-auto bg-white/10 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium backdrop-blur-sm border border-white/10 text-center sm:text-right">
+                        กำลังโหลดเวลา...
+                    </div>
+                </header>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+                    <!-- ฟอร์มสร้างใบแจ้งซ่อม -->
+                    <div class="lg:col-span-5 bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4 h-fit sticky top-20">
+                        <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
+                            <span class="p-2 bg-blue-50 text-blue-600 rounded-lg">⚙️</span>
+                            <h2 class="text-base sm:text-lg font-semibold text-slate-900">สร้างใบแจ้งซ่อมใหม่</h2>
+                        </div>
+
+                        <form id="repair-form" class="space-y-3.5 sm:space-y-4">
+                            <div>
+                                <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">รหัสแจ้งซ่อม / เลขที่เอกสาร</label>
+                                <input type="text" id="ticket_id" readonly class="w-full bg-slate-50 border border-slate-200 text-slate-500 rounded-xl px-3.5 py-2.5 font-mono text-xs sm:text-sm focus:outline-none">
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                                <div>
+                                    <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">ชื่อผู้แจ้งซ่อม <span class="text-red-500">*</span></label>
+                                    <input type="text" id="reporter_name" required placeholder="ชื่อ-นามสกุล" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-blue-500 transition-all">
+                                </div>
+                                <div>
+                                    <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">แผนก / ฝ่าย <span class="text-red-500">*</span></label>
+                                    <select id="department" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-blue-500 transition-all bg-white">
+                                        <option value="" disabled selected>เลือกแผนก</option>
+                                        <option value="ฝ่ายผลิต">ฝ่ายผลิต</option>
+                                        <option value="ฝ่ายประกันคุณภาพ">ฝ่ายประกันคุณภาพ</option>
+                                        <option value="ฝ่ายควบคุมคุณภาพ">ฝ่ายควบคุมคุณภาพ</option>
+                                        <option value="ฝ่ายคลังสินค้า">ฝ่ายคลังสินค้า</option>
+                                        <option value="ฝ่ายซ่อมบำรุง">ฝ่ายซ่อมบำรุง</option>
+                                        <option value="ฝ่ายจัดส่ง">ฝ่ายจัดส่ง</option>
+                                        <option value="ฝ่ายวิจัยและพัฒนาผลิตภัณฑ์">ฝ่ายวิจัยและพัฒนาผลิตภัณฑ์</option>
+                                        <option value="สำนักงาน">สำนักงาน</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                                <div>
+                                    <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">เครื่องจักร / อุปกรณ์ <span class="text-red-500">*</span></label>
+                                    <select id="machine_name" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-blue-500 bg-white">
+                                        <option value="" disabled selected>เลือกเครื่องจักร</option>
+                                        <option value="เครื่องบรรจุ Auto 8 หัว">เครื่องบรรจุ Auto 8 หัว</option>
+                                        <option value="เครื่องบรรจุ 1">เครื่องบรรจุ 1</option>
+                                        <option value="เครื่องบรรจุ 2">เครื่องบรรจุ 2</option>
+                                        <option value="เครื่องบรรจุ 3">เครื่องบรรจุ 3</option>
+                                        <option value="เครื่องบรรจุ 4 (Rotary)">เครื่องบรรจุ 4 (Rotary)</option>
+                                        <option value="เครื่องบรรจุขวดแก้ว">เครื่องบรรจุขวดแก้ว</option>
+                                        <option value="เครื่องบรรจุน้ำมันพริกเผา">เครื่องบรรจุน้ำมันพริกเผา</option>
+                                        <option value="เครื่องบรรจุขวด (oz.)">เครื่องบรรจุขวด (oz.)</option>
+                                        <option value="เครื่องบรรจุซอง No. 1">เครื่องบรรจุซอง No. 1</option>
+                                        <option value="เครื่องบรรจุซอง No. 2">เครื่องบรรจุซอง No. 2</option>
+                                        <option value="เครื่องบรรจุซอง No. 3">เครื่องบรรจุซอง No. 3</option>
+                                        <option value="เครื่องบรรจุซอง (Rotary)">เครื่องบรรจุซอง (Rotary)</option>
+                                        <option value="เครื่องบรรจุขวด">เครื่องบรรจุขวด</option>
+                                        <option value="เครื่องบรรจุซองจิ๋ว No. 1">เครื่องบรรจุซองจิ๋ว No. 1</option>
+                                        <option value="เครื่องบรรจุซองจิ๋ว No. 2">เครื่องบรรจุซองจิ๋ว No. 2</option>
+                                        <option value="เครื่องบรรจุซองจิ๋ว No. 3">เครื่องบรรจุซองจิ๋ว No. 3</option>
+                                        <option value="เครื่องบรรจุซองจิ๋ว No. 4">เครื่องบรรจุซองจิ๋ว No. 4</option>
+                                        <option value="เครื่องบรรจุหลอดบีบ">เครื่องบรรจุหลอดบีบ</option>
+                                        <option value="เครื่องรีดซอง">เครื่องรีดซอง</option>
+                                        <option value="เครื่องยิงวันที่">เครื่องยิงวันที่</option>
+                                        <option value="หม้อต้มซอส">หม้อต้มซอส</option>
+                                        <option value="หม้อต้มน้ำจิ้ม">หม้อต้มน้ำจิ้ม</option>
+                                        <option value="หม้อต้มบ๊วย">หม้อต้มบ๊วย</option>
+                                        <option value="หม้อต้มสุกี้">หม้อต้มสุกี้</option>
+                                        <option value="ถังพัก">ถังพัก</option>
+                                        <option value="ถังผสม">ถังผสม</option>
+                                        <option value="หม้อโรโบคิ้ว">หม้อโรโบคิ้ว</option>
+                                        <option value="หม้อทอดพริก">หม้อทอดพริก</option>
+                                        <option value="หม้อทอดถั่ว">หม้อทอดถั่ว</option>
+                                        <option value="หม้อทอดกระเทียม">หม้อทอดกระเทียม</option>
+                                        <option value="หม้อทอดสูญญากาศ">หม้อทอดสูญญากาศ</option>
+                                        <option value="เครื่องบดหยาบ">เครื่องบดหยาบ</option>
+                                        <option value="เครื่องบดไลน์ 1">เครื่องบดไลน์ 1</option>
+                                        <option value="เครื่องบดไลน์ 2">เครื่องบดไลน์ 2</option>
+                                        <option value="เครื่องบดไลน์ 3">เครื่องบดไลน์ 3</option>
+                                        <option value="เครื่องบดไลน์ 4 (เออเชล)">เครื่องบดไลน์ 4 (เออเชล)</option>
+                                        <option value="เครื่องบรรจุพริกถ้วย">เครื่องบรรจุพริกถ้วย</option>
+                                        <option value="เครื่องซีลพริกถ้วย">เครื่องซีลพริกถ้วย</option>
+                                        <option value="เครื่องแพ็ครวม">เครื่องแพ็ครวม</option>
+                                        <option value="เครื่องปิดฝา">เครื่องปิดฝา</option>
+                                        <option value="เครื่องชริ้งค์ฟิล์มสุกี้">เครื่องชริ้งค์ฟิล์มสุกี้</option>
+                                        <option value="เครื่องติดสติ๊กเกอร์">เครื่องติดสติ๊กเกอร์</option>
+                                        <option value="บอยเลอร์">บอยเลอร์</option>
+                                        <option value="อื่นๆ">อื่นๆ</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">สถานที่ / ไลน์ผลิต <span class="text-red-500">*</span></label>
+                                    <select id="location" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-blue-500 bg-white">
+                                        <option value="" disabled selected>เลือกสถานที่</option>
+                                        <option value="บรรจุพริกเผา">บรรจุพริกเผา</option>
+                                        <option value="บรรจุซอส">บรรจุซอส</option>
+                                        <option value="ห้องล้าง">ห้องล้าง</option>
+                                        <option value="ห้องทอด">ห้องทอด</option>
+                                        <option value="ห้องบด">ห้องบด</option>
+                                        <option value="ผลิตซอส">ผลิตซอส</option>
+                                        <option value="ห้องชั่งสาร">ห้องชั่งสาร</option>
+                                        <option value="ห้องอบ">ห้องอบ</option>
+                                        <option value="ลานตากชั้น 2">ลานตากชั้น 2</option>
+                                        <option value="ลานตากชั้น 3">ลานตากชั้น 3</option>
+                                        <option value="แพ็คพิเศษ">แพ็คพิเศษ</option>
+                                        <option value="ห้องบรรจุพริกถ้วย">ห้องบรรจุพริกถ้วย</option>
+                                        <option value="อาคารผลิต 2">อาคารผลิต 2</option>
+                                        <option value="อื่นๆ">อื่นๆ</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">ระดับความเร่งด่วน <span class="text-red-500">*</span></label>
+                                <div class="grid grid-cols-3 gap-2 sm:gap-3">
+                                    <label class="flex items-center justify-center gap-1.5 border border-slate-200 rounded-xl p-2 cursor-pointer hover:bg-slate-50 transition-all text-xs sm:text-sm">
+                                        <input type="radio" name="priority" value="ปกติ" checked class="text-blue-600">
+                                        <span class="text-emerald-600 font-medium">🟢 ปกติ</span>
+                                    </label>
+                                    <label class="flex items-center justify-center gap-1.5 border border-slate-200 rounded-xl p-2 cursor-pointer hover:bg-slate-50 transition-all text-xs sm:text-sm">
+                                        <input type="radio" name="priority" value="ด่วน" class="text-blue-600">
+                                        <span class="text-amber-600 font-medium">🟡 ด่วน</span>
+                                    </label>
+                                    <label class="flex items-center justify-center gap-1.5 border border-slate-200 rounded-xl p-2 cursor-pointer hover:bg-slate-50 transition-all text-xs sm:text-sm">
+                                        <input type="radio" name="priority" value="ด่วนที่สุด" class="text-blue-600">
+                                        <span class="text-red-600 font-medium">🔴 วิกฤต</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">รายละเอียดอาการชำรุด <span class="text-red-500">*</span></label>
+                                <textarea id="details" rows="3" required placeholder="อธิบายปัญหาที่พบ..." class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-blue-500 transition-all resize-none"></textarea>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">แนบรูปภาพความเสียหาย (ถ้ามี)</label>
+                                <div class="border-2 border-dashed border-slate-200 rounded-xl p-3 sm:p-4 text-center hover:bg-slate-50 transition-all relative">
+                                    <input type="file" id="image_file" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                                    <div class="space-y-1" id="upload-placeholder">
+                                        <span class="text-xl sm:text-2xl block">🖼️</span>
+                                        <p class="text-xs sm:text-sm text-slate-600 font-medium">คลิกเพื่อเลือกไฟล์รูปภาพ</p>
+                                    </div>
+                                    <div id="image-preview-container" class="hidden space-y-2">
+                                        <img id="image-preview" src="#" alt="Preview" class="max-h-28 sm:max-h-32 mx-auto rounded-lg shadow-sm">
+                                        <button type="button" id="remove-image-btn" class="text-xs text-red-500 hover:underline font-medium">ลบรูปภาพนี้</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" id="submit-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl shadow-sm transition-all active:scale-[0.98] flex items-center justify-center gap-2 text-sm sm:text-base">
+                                <span>🚀 ส่งข้อมูลแจ้งซ่อม</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- กระดานติดตามงานซ่อมบำรุง -->
+                    <div class="lg:col-span-7 bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xl">📋</span>
+                                <h2 class="text-base sm:text-lg font-semibold text-slate-900">กระดานติดตามงานซ่อมบำรุง</h2>
+                            </div>
+                            <button id="export-excel-btn" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 active:scale-95">
+                                📊 <span>ส่งออก Excel</span>
+                            </button>
+                        </div>
+
+                        <div class="bg-slate-50 p-3 sm:p-4 rounded-xl border border-slate-100 space-y-3">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                                <div class="text-xs font-bold text-slate-600 uppercase flex items-center gap-1">
+                                    📅 เงื่อนไขการกรองข้อมูล
+                                </div>
+                                <div class="flex items-center gap-4 text-xs font-medium text-slate-600">
+                                    <label class="flex items-center gap-1.5 cursor-pointer">
+                                        <input type="radio" name="date-mode" value="daily" checked class="text-blue-600">
+                                        <span>รายวัน</span>
+                                    </label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer">
+                                        <input type="radio" name="date-mode" value="range" class="text-blue-600">
+                                        <span>ช่วงวันที่</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center border-t border-slate-200/60 pt-2.5">
+                                <div id="start-date-box" class="sm:col-span-5 flex items-center gap-2">
+                                    <span id="start-date-label" class="text-xs text-slate-500 shrink-0">วันที่:</span>
+                                    <input type="date" id="filter-start-date" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-white shadow-sm font-medium">
+                                </div>
+                                <div id="end-date-box" class="sm:col-span-5 flex items-center gap-2 hidden">
+                                    <span class="text-xs text-slate-500 shrink-0">ถึงวันที่:</span>
+                                    <input type="date" id="filter-end-date" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-white shadow-sm font-medium">
+                                </div>
+                                <div class="sm:col-span-2 w-full sm:w-auto">
+                                    <button type="button" id="clear-date-btn" class="w-full bg-white hover:bg-slate-100 border border-slate-200 text-slate-500 text-xs py-1.5 px-3 rounded-lg font-medium transition-all shadow-sm">
+                                        แสดงทั้งหมด
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
+                            <input type="text" id="search-input" placeholder="🔍 ค้นหาเลขอ้างอิง, ช่าง, อาการ..." class="sm:col-span-2 border border-slate-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-blue-500">
+                            <select id="filter-status" class="border border-slate-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm bg-white outline-none">
+                                <option value="ทั้งหมด">แสดงสถานะทั้งหมด</option>
+                                <option value="รอดำเนินการ">รอดำเนินการ</option>
+                                <option value="กำลังดำเนินการ">กำลังดำเนินการ</option>
+                                <option value="รอตรวจรับงาน">รอตรวจรับงาน</option>
+                                <option value="ซ่อมเสร็จสิ้น">ซ่อมเสร็จสิ้น</option>
+                                <option value="ยกเลิกการแจ้งซ่อม">ยกเลิกการแจ้งซ่อม</option>
+                            </select>
+                        </div>
+
+                        <div id="repair-list-container" class="flex-1 overflow-y-auto max-h-[500px] sm:max-h-[580px] space-y-3 pr-1">
+                            <!-- รายการแจ้งซ่อมจะแสดงแบบไดนามิกที่นี่ -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- สถิติแดชบอร์ดด้านล่าง -->
+                <section class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4 sm:space-y-6">
+                    <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
+                        <span class="text-xl">📊</span>
+                        <h2 class="text-base sm:text-lg font-semibold text-slate-900">Dashboard วิเคราะห์เวลา Breakdown</h2>
+                    </div>
+
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                        <div class="bg-slate-50 p-3 sm:p-4 rounded-xl border border-slate-100">
+                            <div class="text-[10px] sm:text-xs text-slate-500 font-medium">ใบแจ้งซ่อมทั้งหมด</div>
+                            <div id="dash-total-tickets" class="text-lg sm:text-2xl font-bold text-slate-800 mt-0.5 sm:mt-1">0 ใบ</div>
+                        </div>
+                        <div class="bg-amber-50 p-3 sm:p-4 rounded-xl border border-amber-100">
+                            <div class="text-[10px] sm:text-xs text-amber-600 font-medium">กำลังรอดำเนินการ</div>
+                            <div id="dash-pending-tickets" class="text-lg sm:text-2xl font-bold text-amber-700 mt-0.5 sm:mt-1">0 ใบ</div>
+                        </div>
+                        <div class="bg-red-50 p-3 sm:p-4 rounded-xl border border-red-100">
+                            <div class="text-[10px] sm:text-xs text-red-600 font-medium">เวลารวม Breakdown</div>
+                            <div id="dash-total-breakdown" class="text-lg sm:text-2xl font-bold text-red-700 mt-0.5 sm:mt-1">0 นาที</div>
+                        </div>
+                        <div class="bg-indigo-50 p-3 sm:p-4 rounded-xl border border-indigo-100">
+                            <div class="text-[10px] sm:text-xs text-indigo-600 font-medium">มูลค่าอะไหล่รวม</div>
+                            <div id="dash-total-cost" class="text-lg sm:text-2xl font-bold text-indigo-700 mt-0.5 sm:mt-1">0 บาท</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-3 sm:p-4 rounded-xl border border-slate-100">
+                        <h3 class="text-xs sm:text-sm font-semibold text-slate-700 mb-3">📈 กราฟแสดงเวลารวมเครื่องจักรหยุดทำงานสะสม (Breakdown Duration)</h3>
+                        <div class="relative w-full h-[220px] sm:h-[280px] bg-white p-2 sm:p-3 rounded-lg border border-slate-200">
+                            <canvas id="breakdownChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6">
+                        <div class="md:col-span-6 space-y-3">
+                            <h3 class="text-xs sm:text-sm font-semibold text-slate-700">📊 เครื่องจักรชำรุด & ค่าใช้จ่ายสูงสุด</h3>
+                            <div class="overflow-x-auto border border-slate-100 rounded-xl bg-white">
+                                <table class="w-full text-left text-xs text-slate-600">
+                                    <thead class="bg-slate-50 text-slate-700 uppercase border-b border-slate-100">
+                                        <tr>
+                                            <th class="p-2.5 sm:p-3">เครื่องจักร</th>
+                                            <th class="p-2.5 sm:p-3 text-center">จำนวน</th>
+                                            <th class="p-2.5 sm:p-3 text-right">ค่าอะไหล่ (บาท)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dash-machine-table-body">
+                                        <tr>
+                                            <td colspan="3" class="p-4 text-center text-slate-400">ไม่มีข้อมูลในช่วงนี้</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-6 space-y-3">
+                            <h3 class="text-xs sm:text-sm font-semibold text-slate-700">⏱️ สรุปวิเคราะห์เวลา Breakdown</h3>
+                            <div class="overflow-x-auto border border-slate-100 rounded-xl bg-white">
+                                <table class="w-full text-left text-xs text-slate-600">
+                                    <thead class="bg-slate-50 text-slate-700 uppercase border-b border-slate-100">
+                                        <tr>
+                                            <th class="p-2.5 sm:p-3">เครื่องจักร</th>
+                                            <th class="p-2.5 sm:p-3 text-right">เฉลี่ย/ครั้ง</th>
+                                            <th class="p-2.5 sm:p-3 text-right">เวลารวมหยุด</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dash-breakdown-table-body">
+                                        <tr>
+                                            <td colspan="3" class="p-4 text-center text-slate-400">ไม่มีข้อมูลในช่วงนี้</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <!-- ================= หน้าที่ 2: ระบบพนักงาน ================= -->
+        <section id="staff-section" class="page-content py-4 sm:py-6 px-3 sm:px-6 hidden">
+            <div class="max-w-7xl mx-auto space-y-4 sm:space-y-6">
+                
+                <div class="bg-slate-800 text-white rounded-2xl p-2.5 sm:p-3 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2 shadow-md">
+                    <span class="font-bold text-xs sm:text-sm tracking-wide pl-1">👥 ระบบบันทึกข้อมูลการทำงานประจำวัน</span>
+                    <div class="flex gap-1.5 sm:gap-2 text-xs overflow-x-auto no-scrollbar py-0.5">
+                        <button onclick="navigateTo('record')" id="navRecordBtn" class="bg-indigo-700 px-3 py-1.5 sm:py-2 rounded-lg font-semibold text-white whitespace-nowrap">✍️ บันทึกข้อมูล</button>
+                        <button onclick="navigateTo('history')" id="navHistoryBtn" class="hover:text-indigo-300 px-3 py-1.5 sm:py-2 rounded-lg font-semibold text-slate-300 whitespace-nowrap">📅 ประวัติบันทึก</button>
+                        <button onclick="navigateTo('dashboard')" id="navDashboardBtn" class="hover:text-indigo-300 px-3 py-1.5 sm:py-2 rounded-lg font-semibold text-slate-300 whitespace-nowrap">📊 Dashboard</button>
+                    </div>
+                </div>
+
+                <!-- หน้าย่อย: บันทึกงาน -->
+                <div id="page-record" class="main-page space-y-4">
+                    <div class="bg-gradient-to-r from-slate-800 to-indigo-900 rounded-2xl shadow-md p-4 sm:p-6 text-white flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-bold tracking-wide">ข้อมูลการจัดกำลังกำลังพลรายวัน</h2>
+                            <p class="text-slate-300 text-[11px] sm:text-xs mt-1">คีย์ชื่อพนักงานเพื่อจัดสรร หากโยกย้ายให้พิมพ์ชื่อตามด้วย (ต้นสังกัดเดิม) เช่น <span class="text-amber-400 font-bold">นายประหยัด (เตรียมวัตถุดิบ)</span></p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2 sm:gap-3 w-full lg:w-auto text-slate-800">
+                            <div class="bg-white/10 backdrop-blur-md px-3 py-2 rounded-xl border border-white/20 flex items-center justify-between sm:justify-start gap-2 text-white">
+                                <label class="text-xs font-semibold text-amber-300 shrink-0">แผนกหลัก:</label>
+                                <select id="mainDeptSelect" onchange="generateFormByDepartment()" class="bg-slate-800 text-white border border-slate-600 rounded-lg px-2 py-1 text-xs outline-none w-full sm:w-40">
+                                    <option value="">-- เลือกแผนก --</option>
+                                    <option value="เตรียมวัตถุดิบ">เตรียมวัตถุดิบ</option>
+                                    <option value="ผลิต 1 (พริกเผา)">ผลิต 1 (พริกเผา)</option>
+                                    <option value="ผลิต 2 (ซอสหลัก-ซอสรอง)">ผลิต 2 (ซอสหลัก-ซอสรอง)</option>
+                                    <option value="ผลิต-บรรจุ 3">ผลิต-บรรจุ 3</option>
+                                    <option value="ผลิต-บรรจุ 4">ผลิต-บรรจุ 4</option>
+                                    <option value="บรรจุ 1 (พริกเผา)">บรรจุ 1 (พริกเผา)</option>
+                                    <option value="บรรจุ 2 (ซอสหลัก-ซอสรอง)">บรรจุ 2 (ซอสหลัก-ซอสรอง)</option>
+                                    <option value="แพ็คพิเศษ">แพ็คพิเศษ</option>
+                                </select>
+                            </div>
+                            <div class="flex gap-2">
+                                <div class="flex-1 bg-white/10 backdrop-blur-md px-3 py-2 rounded-xl border border-white/20 flex items-center justify-between gap-2 text-white">
+                                    <label class="text-xs font-semibold shrink-0">วันที่:</label>
+                                    <input type="date" id="docDate" class="bg-slate-800 text-white border border-slate-600 rounded-lg px-2 py-1 text-xs w-full">
+                                </div>
+                                <div class="bg-white/10 backdrop-blur-md px-3 py-2 rounded-xl border border-white/20 flex items-center justify-between gap-2 text-white">
+                                    <label class="text-xs font-semibold text-amber-300 shrink-0">กะ:</label>
+                                    <select id="docShift" class="bg-slate-800 text-white border border-slate-600 rounded-lg px-2 py-1 text-xs">
+                                        <option value="กะเช้า">กะเช้า</option>
+                                        <option value="กะบ่าย">กะบ่าย</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="productionForm" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div id="emptyState" class="p-8 sm:p-12 text-center text-slate-400 bg-slate-50 flex flex-col items-center justify-center gap-2">
+                            <span class="text-3xl">👥</span>
+                            <span class="text-sm sm:text-base font-medium">กรุณาเลือกแผนกหลักที่เมนูด้านบน เพื่อเริ่มต้นกรอกข้อมูล</span>
+                        </div>
+
+                        <div id="totalStaffConfigContainer" class="bg-amber-50 border-b border-slate-200 p-3 sm:p-4 hidden">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
+                                <div class="text-xs font-bold text-amber-800 flex items-center gap-1.5">
+                                    <span>👥</span> จำนวนพนักงานทั้งหมดในแผนก <span id="configDeptLabel" class="text-indigo-700 underline font-extrabold"></span> :
+                                </div>
+                                <div class="w-full sm:w-48 flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-amber-300">
+                                    <input type="number" id="deptTotalStaffInput" min="0" max="500" value="0" class="w-full text-center text-sm font-bold text-indigo-700 focus:outline-none">
+                                    <span class="text-xs font-semibold text-slate-500 whitespace-nowrap">คน</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="desktopContainer" class="hidden md:block overflow-x-auto w-full">
+                            <table class="w-full text-left border-collapse table-fixed" id="desktopTable"></table>
+                        </div>
+
+                        <div id="mobileContainer" class="block md:hidden p-3 space-y-4 bg-slate-50"></div>
+                        
+                        <div id="submitContainer" class="bg-slate-50 px-4 sm:px-6 py-4 flex flex-col sm:flex-row justify-between items-center border-t border-slate-200 gap-3 hidden">
+                            <span class="text-[11px] sm:text-xs text-slate-500 font-medium text-center sm:text-left">เมื่อบันทึกข้อมูล พนักงานที่มีการวงเล็บแผนกท้ายชื่อจะถูกสรุปเป็น "ยอดคนโยกย้าย" อัตโนมัติ</span>
+                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-3 rounded-xl shadow-sm transition-all duration-150 flex items-center gap-2 w-full sm:w-auto justify-center active:scale-95 text-sm">
+                                💾 บันทึกข้อมูลเข้าคลาวด์และโหลด Excel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- หน้าย่อย: ประวัติบันทึก -->
+                <div id="page-history" class="main-page hidden">
+                    <div class="bg-white rounded-2xl shadow-sm p-4 sm:p-6 border border-slate-200 mb-6">
+                        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center pb-4 mb-4 border-b border-slate-100 gap-3">
+                            <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                                📅 ประวัติการลงบันทึกกำลังพล
+                            </h2>
+                            
+                            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto bg-slate-50 p-2 rounded-xl border border-slate-200">
+                                <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                                    <span class="text-xs font-bold text-slate-500 shrink-0">ช่วงวันที่:</span>
+                                    <input type="date" id="historyStartDate" class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-medium text-slate-700 bg-white focus:outline-none w-full">
+                                    <span class="text-xs text-slate-400">ถึง</span>
+                                    <input type="date" id="historyEndDate" class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-medium text-slate-700 bg-white focus:outline-none w-full">
+                                </div>
+                                <div class="flex items-center gap-1.5 w-full sm:w-auto pt-1 sm:pt-0">
+                                    <button id="reset-history-btn" class="flex-1 sm:flex-none text-[11px] bg-slate-200 hover:bg-slate-300 text-slate-600 font-semibold px-2 py-1.5 rounded-md transition-colors">
+                                        ล้างเวลา
+                                    </button>
+                                    <button id="export-history-btn" class="flex-1 sm:flex-none text-[11px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2.5 py-1.5 rounded-md transition-colors flex items-center justify-center gap-1 shadow-sm">
+                                        Excel
+                                    </button>
+                                    <button id="clear-history-btn" class="flex-1 sm:flex-none text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-semibold px-2 py-1.5 rounded-md transition-colors">
+                                        ล้างทั้งหมด
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto w-full no-scrollbar">
+                            <table class="w-full text-left text-xs sm:text-sm border-collapse min-w-[650px]">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 font-bold">
+                                        <th class="p-2.5 sm:p-3 w-24">วันที่</th>
+                                        <th class="p-2.5 sm:p-3 w-20">กะ</th>
+                                        <th class="p-2.5 sm:p-3 w-32">แผนกหลัก</th>
+                                        <th class="p-2.5 sm:p-3 w-36">ส่วนงานย่อย</th>
+                                        <th class="p-2.5 sm:p-3 w-20 text-center">มาจริง</th>
+                                        <th class="p-2.5 sm:p-3">รายชื่อผู้ปฏิบัติงาน</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="logTableBody" class="divide-y divide-slate-100 text-slate-600"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- หน้าย่อย: แดชบอร์ดกำลังพล -->
+                <div id="page-dashboard" class="main-page hidden space-y-4 sm:space-y-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <h1 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                            📊 Dashboard สรุปอัตราคนขาดและการโยกย้ายกำลังพล <span class="text-indigo-600 underline text-xs sm:text-sm">(เฉลี่ยต่อวัน)</span>
+                        </h1>
+                        <div class="flex flex-wrap items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
+                            <div class="flex items-center gap-1 w-full sm:w-auto">
+                                <span class="text-xs font-bold text-slate-500 shrink-0">ช่วงวันที่:</span>
+                                <input type="date" id="dashStartDate" class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-medium text-slate-700 bg-white focus:outline-none w-full">
+                                <span class="text-xs text-slate-400">ถึง</span>
+                                <input type="date" id="dashEndDate" class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-medium text-slate-700 bg-white focus:outline-none w-full">
+                            </div>
+                            <div class="flex items-center gap-2 w-full sm:w-auto pt-1 sm:pt-0">
+                                <button id="reset-dash-btn" class="text-[11px] bg-slate-200 hover:bg-slate-300 text-slate-600 font-semibold px-2 py-1 rounded-md transition-colors">
+                                    ล้างเวลา
+                                </button>
+                                <select id="dashFilterShift" class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-medium text-slate-700 bg-white focus:outline-none flex-1 sm:flex-none">
+                                    <option value="ทั้งหมด">แสดงทุกกะรวมกัน</option>
+                                    <option value="กะเช้า">เฉพาะกะเช้า</option>
+                                    <option value="กะบ่าย">เฉพาะกะบ่าย</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                        <div class="bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-2xl p-3.5 sm:p-4 text-white shadow-sm">
+                            <div class="text-[10px] sm:text-xs font-medium text-indigo-100 uppercase">มาจริงเฉลี่ย/วัน</div>
+                            <div class="text-lg sm:text-2xl font-bold mt-1" id="dashTotalStaff">0 คน</div>
+                        </div>
+                        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 shadow-sm">
+                            <div class="text-[10px] sm:text-xs font-medium text-slate-400 uppercase">โควต้าเฉลี่ย/วัน</div>
+                            <div class="text-lg sm:text-2xl font-bold text-slate-800 mt-1" id="dashTotalRequired">0 คน</div>
+                        </div>
+                        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 sm:p-4 shadow-sm">
+                            <div class="text-[10px] sm:text-xs font-medium text-rose-500 uppercase font-bold">คนขาดเฉลี่ย/วัน</div>
+                            <div class="text-lg sm:text-2xl font-bold text-rose-600 mt-1" id="dashTotalMissing">0 คน</div>
+                        </div>
+                        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 sm:p-4 shadow-sm">
+                            <div class="text-[10px] sm:text-xs font-medium text-amber-600 uppercase font-bold">ช่วยงานเฉลี่ย/วัน</div>
+                            <div class="text-lg sm:text-2xl font-bold text-amber-700 mt-1" id="dashTotalBorrowed">0 คน</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm">
+                        <div class="mb-4 border-b border-slate-100 pb-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1">
+                            <h3 class="text-xs sm:text-sm font-bold text-slate-700">แผนภูมิสรุปรายแผนกหลัก <span class="text-indigo-600 underline">เฉลี่ยต่อวัน</span></h3>
+                            <span id="countedDaysLabel" class="text-[10px] sm:text-xs font-semibold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-lg">คำนวณจากฐานข้อมูล: 0 วัน</span>
+                        </div>
+                        <div class="space-y-4" id="chartGraphContainer"></div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm mb-6">
+                        <div class="mb-4 border-b border-slate-100 pb-3">
+                            <h3 class="text-xs sm:text-sm font-bold text-slate-700 flex items-center gap-1.5">
+                                <span class="inline-block w-2.5 h-2.5 bg-amber-500 rounded-full"></span>
+                                สรุปสถิติการโยกย้ายกำลังพลข้ามแผนก <span class="text-indigo-600 underline">เฉลี่ยต่อวัน</span>
+                            </h3>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 sm:p-4 mb-4">
+                            <div class="text-xs font-bold text-slate-600 mb-3 flex flex-col sm:flex-row justify-between gap-1">
+                                <span>แผนภูมิเปรียบเทียบ อัตราการโยกย้ายกำลังพล <span class="text-indigo-600 font-bold">(คน/วัน)</span></span>
+                                <div class="flex gap-3 font-medium text-[11px]">
+                                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 bg-emerald-500 rounded"></span> ย้ายเข้า</span>
+                                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 bg-orange-400 rounded"></span> ย้ายออก</span>
+                                </div>
+                            </div>
+                            <div class="space-y-3" id="transferGraphContainer"></div>
+                        </div>
+
+                        <div class="overflow-x-auto w-full no-scrollbar">
+                            <table class="w-full text-left text-xs border-collapse min-w-[600px]">
+                                <thead>
+                                    <tr class="bg-amber-50 text-amber-800 border-b border-amber-200 font-bold">
+                                        <th class="p-2.5 w-20">วันที่</th>
+                                        <th class="p-2.5 w-28">ชื่อพนักงาน</th>
+                                        <th class="p-2.5 w-32">แผนกเดิม</th>
+                                        <th class="p-2.5 w-32">แผนกที่ไปช่วย</th>
+                                        <th class="p-2.5">ส่วนงานย่อย</th>
+                                        <th class="p-2.5 w-16 text-center">กะ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="borrowedStaffTableBody" class="divide-y divide-slate-100 text-slate-600">
+                                    <tr>
+                                        <td colspan="6" class="p-4 text-center text-slate-400">ไม่มีข้อมูลการโยกย้ายกำลังพลในช่วงเวลานี้</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= หน้าที่ 3: ระบบบันทึกยอดผลิต & วิเคราะห์ Loss (Golden Ladle) ================= -->
+        <section id="production-section" class="page-content py-4 sm:py-6 px-3 sm:px-6">
+            <div class="max-w-7xl mx-auto space-y-4 sm:space-y-6">
+                <div class="bg-emerald-800 text-white rounded-2xl p-2.5 sm:p-3 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2 shadow-md">
+                    <span class="font-bold text-xs sm:text-sm tracking-wide pl-1">🍯 ระบบบันทึกยอดผลิต & วิเคราะห์ Loss</span>
+                    <div class="flex gap-1.5 sm:gap-2 text-xs overflow-x-auto no-scrollbar py-0.5">
+                        <button onclick="navigateToProdTab('plan')" id="navProdPlanBtn" class="bg-emerald-600 px-3 py-1.5 sm:py-2 rounded-lg font-semibold text-white transition-all whitespace-nowrap">📅 บันทึกแผนผลิต</button>
+                        <button onclick="navigateToProdTab('record')" id="navProdRecordBtn" class="hover:text-emerald-200 px-3 py-1.5 sm:py-2 rounded-lg font-semibold text-emerald-100 transition-all whitespace-nowrap">📝 บันทึกยอดจริง</button>
+                        <button onclick="navigateToProdTab('dashboard')" id="navProdDashboardBtn" class="hover:text-emerald-200 px-3 py-1.5 sm:py-2 rounded-lg font-semibold text-emerald-100 transition-all whitespace-nowrap">📊 Dashboard</button>
+                    </div>
+                </div>
+
+                <!-- 1. หน้าย่อย: บันทึกแผนผลิต -->
+                <div id="prod-plan-subtab" class="prod-sub-page space-y-4 sm:space-y-6">
+                    <div class="bg-gradient-to-r from-emerald-600 to-teal-700 text-white p-4 sm:p-6 rounded-2xl shadow-md">
+                        <h1 class="text-lg sm:text-2xl font-bold">📌 บันทึกแผนการผลิตล่วงหน้า (Production Plan)</h1>
+                        <p class="text-emerald-100 text-xs mt-1">กำหนดแผนและเป้าหมายประจำวัน เพื่อดึงไปบันทึกยอดผลิตจริงอัตโนมัติ</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+                        <div class="lg:col-span-5 bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+                            <h2 class="text-sm sm:text-base font-bold text-slate-900 border-b border-slate-100 pb-2.5">➕ กรอกข้อมูลแผนการผลิต</h2>
+                            <form id="plan-form" class="space-y-3.5">
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">วันที่ <span class="text-red-500">*</span></label>
+                                        <input type="date" id="plan-date" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-emerald-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">กะ <span class="text-red-500">*</span></label>
+                                        <select id="plan-shift" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:border-emerald-500">
+                                            <option value="กะเช้า">กะเช้า</option>
+                                            <option value="กะบ่าย">กะบ่าย</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">สินค้าที่จะผลิต <span class="text-red-500">*</span></label>
+                                    <select id="plan-product" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:border-emerald-500">
+                                        <option value="น้ำจิ้มไก่ตรา Golden Ladle (Sweet Chili)">น้ำจิ้มไก่ตรา Golden Ladle (Sweet Chili)</option>
+                                        <option value="น้ำพริกเผาสูตรบรรจุขวด (Chili Paste)">น้ำพริกเผาสูตรบรรจุขวด (Chili Paste)</option>
+                                    </select>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">ขนาด <span class="text-red-500">*</span></label>
+                                        <select id="plan-size" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:border-emerald-500">
+                                            <option value="16 oz">16 oz</option>
+                                            <option value="8 oz">8 oz</option>
+                                            <option value="4 oz">4 oz</option>
+                                            <option value="2 oz">2 oz</option>
+                                            <option value="1,000g (ซองพลาสติก)">1,000g (ซองพลาสติก)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">เป้าหมาย (ชิ้น) <span class="text-red-500">*</span></label>
+                                        <input type="number" id="plan-target" required min="1" placeholder="เช่น 5000" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-emerald-500">
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 rounded-xl transition-all text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 active:scale-95">
+                                    <span>💾 บันทึกแผนเข้าคลาวด์</span>
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="lg:col-span-7 bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-100 space-y-3 sm:space-y-4">
+                            <h2 class="text-sm sm:text-base font-bold text-slate-900 border-b border-slate-100 pb-2.5">📋 รายการแผนการผลิต (เรียลไทม์)</h2>
+                            <div class="overflow-x-auto border border-slate-100 rounded-xl bg-slate-50 max-h-[380px] no-scrollbar">
+                                <table class="w-full text-left text-xs text-slate-600 min-w-[450px]">
+                                    <thead class="bg-slate-100 text-slate-700 uppercase sticky top-0 font-bold border-b border-slate-200">
+                                        <tr>
+                                            <th class="p-2.5 sm:p-3">วันที่ / กะ</th>
+                                            <th class="p-2.5 sm:p-3">สินค้า / ขนาด</th>
+                                            <th class="p-2.5 sm:p-3 text-center">เป้าหมาย (ชิ้น)</th>
+                                            <th class="p-2.5 sm:p-3 text-center">จัดการ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="plan-list-table-body" class="divide-y divide-slate-200">
+                                        <tr>
+                                            <td colspan="4" class="p-4 text-center text-slate-400">ยังไม่มีแผนการผลิตที่ลงบันทึกไว้</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. หน้าย่อย: บันทึกยอดผลิตจริง -->
+                <div id="prod-record-subtab" class="prod-sub-page space-y-4 sm:space-y-6 hidden">
+                    <div class="bg-gradient-to-r from-emerald-600 to-teal-700 text-white p-4 sm:p-6 rounded-2xl shadow-md">
+                        <h1 class="text-lg sm:text-2xl font-bold">📝 บันทึกยอดผลิตจริง & รายงาน Loss</h1>
+                        <p class="text-emerald-100 text-xs mt-1">เลือกวันที่และกะทำงาน ระบบจะดึงเป้าหมายจากแผนผลิตอัตโนมัติ</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+                        <div class="lg:col-span-5 bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+                            <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
+                                <span class="text-lg">📥</span>
+                                <h2 class="text-sm sm:text-base font-bold text-slate-900">คีย์ผลการบรรจุประจำกะ</h2>
+                            </div>
+
+                            <form id="production-log-form" class="space-y-3.5">
+                                <div class="grid grid-cols-2 gap-3 bg-emerald-50/60 p-3 rounded-xl border border-emerald-100">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-emerald-800 mb-1">📅 วันที่ผลิต</label>
+                                        <input type="date" id="prod-date" required class="w-full border border-emerald-200 rounded-lg px-2.5 py-1.5 text-xs bg-white outline-none font-medium">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-emerald-800 mb-1">⏱️ กะทำงาน</label>
+                                        <select id="prod-shift" class="w-full border border-emerald-200 rounded-lg px-2.5 py-1.5 text-xs bg-white outline-none font-medium">
+                                            <option value="กะเช้า">กะเช้า</option>
+                                            <option value="กะบ่าย">กะบ่าย</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div id="plan-found-banner" class="p-2.5 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-700 hidden">
+                                    ⚡ <b>พบแผนผลิต:</b> ดึงเป้าหมายอัตโนมัติเรียบร้อยแล้ว
+                                </div>
+                                <div id="plan-not-found-banner" class="p-2.5 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-700 hidden">
+                                    ⚠️ <b>ไม่พบแผน:</b> ท่านกำลังกรอกเป้าหมายแบบกำหนดเอง
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">สินค้าที่ทำการบรรจุ</label>
+                                    <select id="prod-product" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white outline-none">
+                                        <option value="น้ำจิ้มไก่ตรา Golden Ladle (Sweet Chili)">น้ำจิ้มไก่ตรา Golden Ladle (Sweet Chili)</option>
+                                        <option value="น้ำพริกเผาสูตรบรรจุขวด (Chili Paste)">น้ำพริกเผาสูตรบรรจุขวด (Chili Paste)</option>
+                                    </select>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">ขนาดบรรจุ</label>
+                                        <select id="prod-size" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white outline-none">
+                                            <option value="16 oz">16 oz</option>
+                                            <option value="8 oz">8 oz</option>
+                                            <option value="4 oz">4 oz</option>
+                                            <option value="2 oz">2 oz</option>
+                                            <option value="1,000g (ซองพลาสติก)">1,000g (ซองพลาสติก)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">เป้าหมาย (ชิ้น)</label>
+                                        <input type="number" id="prod-target" required min="1" placeholder="เช่น 5000" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none bg-slate-50 font-bold text-slate-700">
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3 border-t border-slate-100 pt-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">ผลิตได้จริง (ชิ้น) <span class="text-red-500">*</span></label>
+                                        <input type="number" id="prod-actual" required min="0" placeholder="เช่น 4850" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-emerald-500 font-bold text-emerald-700">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">ของเสีย (ชิ้น) <span class="text-red-500">*</span></label>
+                                        <input type="number" id="prod-waste" required min="0" placeholder="เช่น 150" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-red-500 font-bold text-red-600">
+                                    </div>
+                                </div>
+
+                                <div class="border-t border-slate-100 pt-3">
+                                    <span class="text-xs font-bold text-slate-600 block mb-2">📥 ปริมาณวัตถุดิบนำเข้าหลัก (กก.)</span>
+                                    <div class="grid grid-cols-3 gap-2">
+                                        <div>
+                                            <label class="block text-[10px] text-slate-500 mb-1">พริก (Chili)</label>
+                                            <input type="number" id="weight-chili" step="0.1" required class="w-full border border-slate-200 rounded-lg p-1.5 text-xs text-center outline-none">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] text-slate-500 mb-1">กระเทียม</label>
+                                            <input type="number" id="weight-garlic" step="0.1" required class="w-full border border-slate-200 rounded-lg p-1.5 text-xs text-center outline-none">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] text-slate-500 mb-1">น้ำตาลทราย</label>
+                                            <input type="number" id="weight-sugar" step="0.1" required class="w-full border border-slate-200 rounded-lg p-1.5 text-xs text-center outline-none">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-3 rounded-xl transition-all text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 active:scale-95">
+                                    🚀 บันทึกยอดผลิตจริงเข้าคลาวด์
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="lg:col-span-7 bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-100 space-y-3 sm:space-y-4">
+                            <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+                                <h3 class="text-sm sm:text-base font-bold text-slate-800">📋 ประวัติบันทึกการผลิตจริง</h3>
+                                <button id="export-prod-excel-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-all shadow-sm">
+                                    📊 Excel
+                                </button>
+                            </div>
+                            <div class="overflow-x-auto border border-slate-100 rounded-xl bg-slate-50 max-h-[460px] no-scrollbar">
+                                <table class="w-full text-left text-xs text-slate-600 min-w-[500px]">
+                                    <thead class="bg-slate-100 text-slate-700 uppercase sticky top-0 font-bold border-b border-slate-200">
+                                        <tr>
+                                            <th class="p-2.5 sm:p-3">วันที่ / กะ</th>
+                                            <th class="p-2.5 sm:p-3">สินค้า / ขนาด</th>
+                                            <th class="p-2.5 sm:p-3 text-center">เป้าหมาย</th>
+                                            <th class="p-2.5 sm:p-3 text-center">ได้จริง</th>
+                                            <th class="p-2.5 sm:p-3 text-right">วัตถุดิบ</th>
+                                            <th class="p-2.5 sm:p-3 text-right">% Loss</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="prod-log-table-body" class="divide-y divide-slate-200">
+                                        <tr>
+                                            <td colspan="6" class="p-4 text-center text-slate-400">ยังไม่มีข้อมูลการคีย์ยอดผลิตชุดนี้</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. หน้าย่อย: Dashboard เรียลไทม์ -->
+                <div id="prod-dashboard-subtab" class="prod-sub-page space-y-4 sm:space-y-6 hidden">
+                    <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4 sm:space-y-6">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 pb-3 border-b border-slate-100">
+                            <div>
+                                <h2 class="text-base sm:text-lg font-bold text-slate-900">📊 แผงวิเคราะห์ความสูญเสีย (Loss & OEE Dashboard)</h2>
+                                <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">วิเคราะห์สัดส่วนของเสีย และเปรียบเทียบเป้าหมายการผลิตทุกบรรจุภัณฑ์</p>
+                            </div>
+                            <span class="text-[10px] sm:text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-xl flex items-center gap-1.5">
+                                <span class="w-2 h-2 bg-emerald-500 rounded-full animate-ping"></span> Real-time
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 sm:gap-4 text-center">
+                            <div class="bg-emerald-50 p-3 sm:p-4 rounded-xl border border-emerald-100 shadow-sm">
+                                <span class="text-[10px] sm:text-xs text-emerald-700 font-bold block">% Yield ดี</span>
+                                <div id="dash-prod-yield" class="text-lg sm:text-3xl font-extrabold text-emerald-800 mt-1">0%</div>
+                            </div>
+                            <div class="bg-red-50 p-3 sm:p-4 rounded-xl border border-red-100 shadow-sm">
+                                <span class="text-[10px] sm:text-xs text-red-600 font-bold block">% Loss เสีย</span>
+                                <div id="dash-prod-loss" class="text-lg sm:text-3xl font-extrabold text-red-700 mt-1">0%</div>
+                            </div>
+                            <div class="bg-indigo-50 p-3 sm:p-4 rounded-xl border border-indigo-100 shadow-sm">
+                                <span class="text-[10px] sm:text-xs text-indigo-600 font-bold block">OEE</span>
+                                <div id="dash-prod-oee" class="text-lg sm:text-3xl font-extrabold text-indigo-700 mt-1">0%</div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+                            <div class="bg-slate-50 p-3 sm:p-4 rounded-xl border border-slate-200 space-y-2">
+                                <h3 class="text-xs font-bold text-slate-700">📉 กราฟ % Loss แยกตามขนาดบรรจุภัณฑ์</h3>
+                                <div class="relative w-full h-[220px] sm:h-[260px] bg-white p-2 rounded-lg border border-slate-200">
+                                    <canvas id="lossBySizeChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="bg-slate-50 p-3 sm:p-4 rounded-xl border border-slate-200 space-y-2">
+                                <h3 class="text-xs font-bold text-slate-700">🎯 กราฟ เป้าหมาย vs ยอดผลิตจริง (ชิ้น)</h3>
+                                <div class="relative w-full h-[220px] sm:h-[260px] bg-white p-2 rounded-lg border border-slate-200">
+                                    <canvas id="targetVsActualChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================= หน้าที่ 4: ระบบคำนวณ OEE ประสิทธิภาพเครื่องจักร ================= -->
+        <section id="oee-section" class="page-content py-4 sm:py-6 px-3 sm:px-6 hidden">
+            <div class="max-w-7xl mx-auto space-y-4 sm:space-y-6">
+                <header class="bg-gradient-to-r from-blue-700 to-cyan-700 text-white p-4 sm:p-6 rounded-2xl shadow-md">
+                    <h1 class="text-xl sm:text-2xl md:text-3xl font-bold">⚙️ เครื่องมือคำนวณ OEE (Overall Equipment Effectiveness)</h1>
+                    <p class="text-blue-100 text-xs sm:text-sm mt-1">คำนวณค่า Availability, Performance และ Quality รายบรรจุภัณฑ์และไลน์ผลิต</p>
+                </header>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+                    <div class="lg:col-span-5 bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+                        <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">📥 ป้อนข้อมูลการเดินเครื่อง</h2>
+                        <form id="oee-calc-form" class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-700 mb-1">เวลารับภาระงานทั้งหมด (Planned Operating Time - นาที)</label>
+                                <input type="number" id="oee-planned-time" value="480" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-700 mb-1">เวลาเครื่องจักรหยุด (Downtime / Breakdown - นาที)</label>
+                                <input type="number" id="oee-downtime" value="30" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-blue-500">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-700 mb-1">ความเร็วมาตรฐาน (Ideal Cycle Time - ชิ้น/นาที)</label>
+                                    <input type="number" id="oee-ideal-rate" value="20" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-700 mb-1">ยอดผลิตได้ทั้งหมด (Total Output - ชิ้น)</label>
+                                    <input type="number" id="oee-total-output" value="8000" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-blue-500">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-700 mb-1">จำนวนของเสีย (Defect Count - ชิ้น)</label>
+                                <input type="number" id="oee-defects" value="160" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-blue-500">
+                            </div>
+                            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl transition-all text-xs sm:text-sm shadow-sm active:scale-95">🧮 คำนวณ OEE</button>
+                        </form>
+                    </div>
+
+                    <div class="lg:col-span-7 bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+                        <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">📊 ผลลัพธ์ OEE และดรรชนีย่อย</h2>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                            <div class="bg-blue-50 p-3 rounded-xl border border-blue-100">
+                                <span class="text-xs text-blue-600 font-semibold block">Availability (A)</span>
+                                <span id="oee-val-a" class="text-lg font-bold text-blue-800">93.75%</span>
+                            </div>
+                            <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-100">
+                                <span class="text-xs text-indigo-600 font-semibold block">Performance (P)</span>
+                                <span id="oee-val-p" class="text-lg font-bold text-indigo-800">88.89%</span>
+                            </div>
+                            <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-100">
+                                <span class="text-xs text-emerald-600 font-semibold block">Quality (Q)</span>
+                                <span id="oee-val-q" class="text-lg font-bold text-emerald-800">98.00%</span>
+                            </div>
+                            <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
+                                <span class="text-xs text-amber-700 font-extrabold block">OEE Overall</span>
+                                <span id="oee-val-total" class="text-xl font-extrabold text-amber-800">81.67%</span>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs text-slate-600 space-y-1.5">
+                            <p class="font-bold text-slate-800">💡 การประเมิน OEE มาตรฐานสากล:</p>
+                            <p>• World Class OEE Standard: <b>≥ 85%</b></p>
+                            <p>• Availability เป้าหมาย: <b>≥ 90%</b> | Performance เป้าหมาย: <b>≥ 95%</b> | Quality เป้าหมาย: <b>≥ 99.9%</b></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= หน้าที่ 5: คลังบทเรียนและมาตรฐาน OPL ================= -->
+        <section id="opl-section" class="page-content py-4 sm:py-6 px-3 sm:px-6 hidden">
+            <div class="max-w-7xl mx-auto space-y-4 sm:space-y-6">
+                <header class="bg-gradient-to-r from-teal-700 to-emerald-800 text-white p-4 sm:p-6 rounded-2xl shadow-md">
+                    <h1 class="text-xl sm:text-2xl md:text-3xl font-bold">📖 คลังบทเรียนจุดเดียว (One Point Lesson - OPL)</h1>
+                    <p class="text-teal-100 text-xs sm:text-sm mt-1">มาตรฐานการบรรจุ 1,000g, แก้ไขปัญหาฝารั่ว, ลดคราบเปื้อนรอยซีลซอง และแนวทางลด Loss</p>
+                </header>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                    <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+                        <span class="bg-teal-100 text-teal-800 text-xs px-2.5 py-1 rounded-full font-bold">OPL-01</span>
+                        <h3 class="text-base font-bold text-slate-800">การบรรจุซอง 1,000g ด้วยเครื่องคันโยกเท้ากด</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            • ตรวจสอบความสะอาดหัวจ่ายซอสก่อนเริ่มงานทุกครั้ง<br>
+                            • ปรับระดับแป้นกดเท้าให้แนบสนิท ป้องกันปากซองกระเพื่อม<br>
+                            • เช็ดทำความสะอาดปากซองก่อนนำเข้าเครื่องซีลความร้อนทันที เพื่อป้องกันคราบซอสติดรอยซีล
+                        </p>
+                    </div>
+                    <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+                        <span class="bg-amber-100 text-amber-800 text-xs px-2.5 py-1 rounded-full font-bold">OPL-02</span>
+                        <h3 class="text-base font-bold text-slate-800">แนวทางป้องกันฝาขวดแก้วปิดไม่สนิท/รั่วซึม</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            • ตรวจสอบแรงบิด (Torque) ของหัวปิดฝาขวดทุกๆ 2 ชั่วโมง<br>
+                            • ตรวจสอบขอบปากขวดแก้วว่ามีรอยบิ่นหรือคราบซอสตกค้างหรือไม่<br>
+                            • ตั้งค่าอุณหภูมิและระยะแรงกดฝาให้สัมพันธ์กับขนาดขวดแก้วมาตรฐาน
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- หน้าต่าง Modals สำหรับเปลี่ยนสถานะ/รายงานผลงานช่าง -->
+    <div id="action-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
+        <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-xl border border-slate-100 max-w-lg w-full max-h-[90vh] overflow-y-auto">
+            <div class="bg-slate-50 px-4 sm:px-6 py-3.5 border-b border-slate-100 flex justify-between items-center sticky top-0 bg-white/95 backdrop-blur z-10">
+                <h3 class="font-semibold text-slate-900 text-sm sm:text-base flex items-center gap-2">🛠️ รายงานการปฏิบัติงานช่าง</h3>
+                <button type="button" id="close-modal-btn" class="text-slate-400 hover:text-slate-600 p-1 text-lg">✕</button>
+            </div>
+            <form id="modal-form" class="p-4 sm:p-6 space-y-3.5">
+                <input type="hidden" id="modal-ticket-key">
+                <div>
+                    <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">เปลี่ยนสถานะการซ่อม</label>
+                    <select id="modal-status" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm outline-none bg-white">
+                        <option value="กำลังดำเนินการ">กำลังดำเนินการ (In Progress)</option>
+                        <option value="รอตรวจรับงาน">ซ่อมเสร็จสิ้น - ส่งตรวจรับงาน (Pending Approval)</option>
+                        <option value="ซ่อมเสร็จสิ้น">ซ่อมเสร็จสิ้น - ปิดงานสมบูรณ์ (Completed)</option>
+                        <option value="ยกเลิกการแจ้งซ่อม">ยกเลิกการแจ้งซ่อม (Cancelled)</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">ชื่อช่างผู้รับผิดชอบ</label>
+                        <input type="text" id="modal-technician" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">ค่าใช้จ่าย / อะไหล่ (บาท)</label>
+                        <input type="number" id="modal-cost" placeholder="0" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">ชื่อผู้ตรวจรับงาน (ถ้ามี)</label>
+                    <input type="text" id="modal-approver" placeholder="ชื่อผู้ตรวจรับงาน" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">📝 วิธีการแก้ไข / หมายเหตุช่าง <span class="text-red-500">*</span></label>
+                    <textarea id="modal-tech-notes" rows="3" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm outline-none resize-none"></textarea>
+                </div>
+                <div class="text-[11px] sm:text-xs text-slate-400 bg-slate-50 p-2.5 rounded-lg" id="modal-time-logs">
+                    เวลาเริ่มงาน: -
+                </div>
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" id="close-modal-cancel-btn" class="flex-1 bg-slate-100 hover:bg-slate-200 py-2.5 rounded-xl text-xs sm:text-sm font-semibold">ปิด</button>
+                    <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-sm active:scale-95">💾 บันทึกวิธีแก้ไข</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- การแจ้งเตือน Toast Alert -->
+    <div id="alert-toast" class="fixed top-4 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 z-[110] transition-all duration-300 pointer-events-none opacity-0 scale-90 w-[90%] max-w-md">
+        <div id="toast-icon" class="text-xl shrink-0"></div>
+        <div class="overflow-hidden">
+            <h4 id="toast-title" class="font-semibold text-xs sm:text-sm"></h4>
+            <p id="toast-desc" class="text-[11px] sm:text-xs text-slate-300 truncate mt-0.5"></p>
+        </div>
+    </div>
+
+    <!-- Script Logic ของระบบ -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, push, set, update, onValue, get, query, orderByChild, equalTo, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAFkIfsqqNzxqHpqttDNvDI32p3ybDxb0A",
+            authDomain: "production-db-f50eb.firebaseapp.com",
+            databaseURL: "https://production-db-f50eb-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "production-db-f50eb",
+            storageBucket: "production-db-f50eb.firebasestorage.app",
+            messagingSenderId: "185909350148",
+            appId: "1:185909350148:web:fe24db420559fc1f030a51",
+            measurementId: "G-VDYB4QGTR8"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        const repairsRef = ref(db, 'repair_tickets');
+        const staffRef = ref(db, 'staff_records');
+        const productionRef = ref(db, 'production_records');
+        const planRef = ref(db, 'production_plans');
+
+        const TELEGRAM_BOT_TOKEN = "8206639292:AAEZNR66zBNlEG_x9rxELsXK4FMqJzMiOh0";
+        const TELEGRAM_CHAT_ID = "-5364913977"; 
+        const IMGBB_API_KEY = "d8978249c9e1c1d94f251eb22c697ad8";
+
+        let mockDatabase = [];
+        let staffDatabase = [];
+        let productionDatabase = [];
+        let planDatabase = [];
+        let globalChartInstance = null;
+        let lossChartInstance = null;
+        let targetChartInstance = null;
+
+        const DEPT_ROLES = {
+            "เตรียมวัตถุดิบ": ["ชั่งสาร", "เทน้ำตาล","เทถั่ว","ล้างพริก", "ล้างหอม", "บด-ตากหอม", "อบ-แซะหอม", "บดกระเทียม"],
+            "ผลิต 1 (พริกเผา)": ["ทอดพริก", "ทอดถั่ว", "ทอดหอม/กระเทียม", "ทอดหอมสูญญากาศ","ต้มน้ำปลา", "บดพริกเผา", "ผสมน้ำมัน"],
+            "ผลิต 2 (ซอสหลัก-ซอสรอง)": ["ต้ม", "เตรียมวัตถุดิบ"],
+            "ผลิต-บรรจุ 3": ["ต้ม/ผัด/ผสม", "บดพริกเผา", "บด/สกัด/เตรียมวัตถุดิบ", "บรรจุหลอดบีบ", "บรรจุพริกถ้วย", "บรรจุเบเกอรี่", "บรรจุพริกแกง", "บรรจุอื่นๆ", "ยิงวันที่", "แพ็คพริกถ้วย"],
+            "ผลิต-บรรจุ 4": ["บด/เตรียมวัตถุดิบ", "ต้ม", "เป่าขวด-บรรจุ", "ยิงวันที่-แพ็ค", "แร็ปพาเลท", "รอบนอก"],
+            "บรรจุ 1 (พริกเผา)": ["2700 g", "900 g", "450 g", "1000 g", "800 g", "500 g","ซองใส retort (500 g)","16 oz", "8 oz", "4 oz", "2 oz", "น้ำมันพริกเผา 720 ml","น้ำมันพริกเผา 190 ml","น้ำมันพริกเผา 120 ml","รอบนอก"],
+            "บรรจุ 2 (ซอสหลัก-ซอสรอง)": ["บรรจุซอง 1000 g", "บรรจุซองจิ๋ว", "บรรจุขวด", "บรรจุขวด oz","บรรจุซองใส","บรรจุแกลลอน", "บรรจุแกลลอนพิเศษ", "รอบนอก"],
+            "แพ็คพิเศษ": ["ชริ้งค์คอขวด+ยิงวันที่", "ชริ้งค์คอขวด+ยิงงวันที่+ติดสติ๊กเกอร์", "ชริ้งค์คอขวด+ติดสติ๊กเกอร์+แพ็ค 3/แพ็ค 6", "แพ็ค 3/แพ็ค 6","อบฟิล์มสุกี้","รอบนอก", "ออนไลน์"]
+        };
+
+        function updateMobileNavUI(pageId) {
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                btn.classList.remove('text-blue-400', 'font-bold');
+                btn.classList.add('text-slate-400');
+            });
+            const activeMobileBtn = document.getElementById(`mobile-nav-${pageId}`);
+            if(activeMobileBtn) {
+                activeMobileBtn.classList.remove('text-slate-400');
+                activeMobileBtn.classList.add('text-blue-400', 'font-bold');
+            }
+        }
+
+        window.showPage = function(pageId) {
+            document.querySelectorAll('.page-content').forEach(section => {
+                section.classList.add('hidden');
+            });
+            const targetSection = document.getElementById(pageId + '-section');
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+            }
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('text-blue-300', 'border-b-2', 'border-blue-400', 'font-bold');
+                btn.classList.add('text-slate-300');
+            });
+            const activeBtn = Array.from(document.querySelectorAll('.nav-tab')).find(btn => btn.getAttribute('onclick')?.includes(pageId));
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-300');
+                activeBtn.classList.add('text-blue-300', 'border-b-2', 'border-blue-400', 'font-bold');
+            }
+            updateMobileNavUI(pageId);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // สคริปต์คำนวณ OEE
+        document.getElementById('oee-calc-form')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const plannedTime = parseFloat(document.getElementById('oee-planned-time').value) || 0;
+            const downtime = parseFloat(document.getElementById('oee-downtime').value) || 0;
+            const idealRate = parseFloat(document.getElementById('oee-ideal-rate').value) || 0;
+            const totalOutput = parseFloat(document.getElementById('oee-total-output').value) || 0;
+            const defects = parseFloat(document.getElementById('oee-defects').value) || 0;
+
+            const operatingTime = Math.max(0, plannedTime - downtime);
+            const availability = plannedTime > 0 ? (operatingTime / plannedTime) * 100 : 0;
+            const performance = (operatingTime > 0 && idealRate > 0) ? (totalOutput / (operatingTime * idealRate)) * 100 : 0;
+            const quality = totalOutput > 0 ? ((totalOutput - defects) / totalOutput) * 100 : 0;
+            const oee = (availability / 100) * (performance / 100) * (quality / 100) * 100;
+
+            document.getElementById('oee-val-a').innerText = availability.toFixed(2) + '%';
+            document.getElementById('oee-val-p').innerText = performance.toFixed(2) + '%';
+            document.getElementById('oee-val-q').innerText = quality.toFixed(2) + '%';
+            document.getElementById('oee-val-total').innerText = oee.toFixed(2) + '%';
+        });
+
+        window.generateFormByDepartment = function() {
+            const dept = document.getElementById('mainDeptSelect').value;
+            if(!dept) return;
+
+            document.getElementById('emptyState').classList.add('hidden');
+            document.getElementById('totalStaffConfigContainer').classList.remove('hidden');
+            document.getElementById('desktopContainer').classList.remove('hidden');
+            document.getElementById('mobileContainer').classList.remove('hidden');
+            document.getElementById('submitContainer').classList.remove('hidden');
+            document.getElementById('configDeptLabel').innerText = dept;
+
+            const roles = DEPT_ROLES[dept] || ["งานทั่วไป"];
+            
+            let desktopTable = document.getElementById('desktopTable');
+            let header = `<tr><th class="p-3 bg-slate-100 text-center font-bold text-xs w-28">รายชื่อกำลังพล</th>`;
+            roles.forEach((r, idx) => {
+                header += `<th class="p-3 bg-slate-700 text-white text-center font-bold text-xs">${r}<input type="hidden" name="role_name_${idx}" value="${r}"></th>`;
+            });
+            header += `</tr>`;
+
+            let body = "";
+            for(let p=1; p<=13; p++) {
+                body += `<tr><td class="p-3 text-center text-xs font-bold bg-slate-50 border-r">คนที่ ${p}</td>`;
+                roles.forEach((r, idx) => {
+                    body += `<td class="p-2"><input type="text" name="staff_names_${idx}_p${p}" placeholder="ระบุชื่อพนักงาน" class="w-full border rounded p-1.5 text-xs text-center focus:border-indigo-500 outline-none"></td>`;
+                });
+                body += `</tr>`;
+            }
+            desktopTable.innerHTML = `<thead>${header}</thead><tbody>${body}</tbody>`;
+
+            let mobileContainer = document.getElementById('mobileContainer');
+            mobileContainer.innerHTML = "";
+
+            roles.forEach((r, idx) => {
+                let card = document.createElement('div');
+                card.className = "bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-2.5";
+                
+                let cardHeader = `
+                    <div class="flex justify-between items-center pb-2 border-b border-slate-100">
+                        <span class="font-bold text-xs text-indigo-700 flex items-center gap-1.5">📌 ${r}</span>
+                        <span class="text-[10px] text-slate-400 font-medium">กรอกรายชื่อผู้ปฏิบัติงาน</span>
+                    </div>
+                    <div class="grid grid-cols-1 gap-2 pt-1">
+                `;
+
+                let cardInputs = "";
+                for(let p=1; p<=8; p++) {
+                    cardInputs += `
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-semibold text-slate-400 w-10 shrink-0">คนที่ ${p}:</span>
+                            <input type="text" name="mobile_staff_names_${idx}_p${p}" placeholder="ระบุชื่อ-นามสกุล" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs outline-none focus:border-indigo-500">
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = cardHeader + cardInputs + `</div>`;
+                mobileContainer.appendChild(card);
+            });
+
+            roles.forEach((r, idx) => {
+                for(let p=1; p<=8; p++) {
+                    const mobileInput = document.querySelector(`[name="mobile_staff_names_${idx}_p${p}"]`);
+                    const desktopInput = document.querySelector(`[name="staff_names_${idx}_p${p}"]`);
+                    if (mobileInput && desktopInput) {
+                        mobileInput.addEventListener('input', (e) => {
+                            desktopInput.value = e.target.value;
+                        });
+                        desktopInput.addEventListener('input', (e) => {
+                            mobileInput.value = e.target.value;
+                        });
+                    }
+                }
+            });
+        };
+
+        async function saveReportAndNotifyTelegram(ticketKey) {
+            try {
+                const snapshot = await get(ref(db, 'repair_tickets/' + ticketKey));
+                const ticketData = snapshot.val();
+
+                if (ticketData && ticketData.chatId && ticketData.messageId) {
+                    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxILsBh13Ynjdc0X4S196hfjdB8FpJdyxPZTATuez3uNt6rOBj0D8CRqS80YUNawM83/exec";
+
+                    await fetch(APPS_SCRIPT_URL, {
+                        method: "POST",
+                        mode: "no-cors",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            action: "update_to_inspect",
+                            ticketKey: ticketKey,
+                            chatId: ticketData.chatId,
+                            messageId: ticketData.messageId
+                        })
+                    });
+                }
+                triggerAlert("สำเร็จ", "บันทึกรายงานเรียบร้อยแล้ว!");
+            } catch (error) {
+                console.error("เกิดข้อผิดพลาดในการบันทึก:", error);
+            }
+        }
+        window.saveReportAndNotifyTelegram = saveReportAndNotifyTelegram;
+
+        async function sendTelegramApproveAlert(ticketData) {
+            if (!TELEGRAM_BOT_TOKEN) return;
+            
+            let message = `✅ <b>[ตรวจรับงานซ่อมเสร็จสิ้น]</b>\n\n` +
+                          `• <b>เลขใบงาน:</b> <code>${ticketData.ticket_id}</code>\n` +
+                          `• <b>เครื่องจักร/อุปกรณ์:</b> ${ticketData.machine_name}\n` +
+                          `• <b>สถานที่/ไลน์ผลิต:</b> ${ticketData.location}\n` +
+                          `• <b>ผู้แจ้งซ่อม:</b> ${ticketData.reporter_name} (${ticketData.department})\n` +
+                          `• <b>อาการชำรุด:</b> ${ticketData.details}\n` +
+                          `• <b>ช่างผู้ซ่อม:</b> ${ticketData.technician || '-'}\n` +
+                          `• <b>วิธีการแก้ไข:</b> ${ticketData.tech_notes || '-'}\n` +
+                          `• <b>ค่าใช้จ่าย/อะไหล่:</b> ${(ticketData.cost || 0).toLocaleString()} บาท\n\n` +
+                          `👤 <b>ผู้ตรวจรับงาน:</b> ${ticketData.approver_name}\n` +
+                          `⏱️ <b>เวลาตรวจรับงาน:</b> ${ticketData.approve_time}`;
+
+            try {
+                await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        chat_id: TELEGRAM_CHAT_ID, 
+                        text: message, 
+                        parse_mode: 'HTML'
+                    })
+                });
+            } catch (err) { 
+                console.error("Error sending approve notification to Telegram:", err); 
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const targetTicketKey = urlParams.get('ticketKey');
+            const action = urlParams.get('action');
+
+            if (targetTicketKey && action === 'complete') {
+                setTimeout(async () => {
+                    const ticketRef = ref(db, 'repair_tickets/' + targetTicketKey);
+                    const snapshot = await get(ticketRef);
+                    if (snapshot.exists()) {
+                        window.openModal(targetTicketKey);
+                        window.history.replaceState({}, document.title, window.location.pathname);
+                    }
+                }, 1000);
+            }
+        });
+
+        function triggerAlert(title, description) {
+            const toast = document.getElementById('alert-toast');
+            document.getElementById('toast-title').innerText = title;
+            document.getElementById('toast-desc').innerText = description;
+            let icon = title.includes("สำเร็จ") ? "✅" : (title.includes("เตือน") ? "⚠️" : "❌");
+            document.getElementById('toast-icon').innerText = icon;
+            toast.classList.remove('opacity-0', 'scale-90', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'scale-100');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'scale-100');
+                toast.classList.add('opacity-0', 'scale-90', 'pointer-events-none');
+            }, 3500);
+        }
+        window.triggerAlert = triggerAlert;
+
+        function updateClock() {
+            const now = new Date();
+            const timeStr = `⏱️ ${now.toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`;
+            if(document.getElementById('live-clock')) {
+                document.getElementById('live-clock').innerHTML = timeStr;
+            }
+        }
+        setInterval(updateClock, 1000); updateClock();
+
+        function setDefaultDates() {
+            const today = new Date();
+            const dateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+            
+            document.getElementById('filter-start-date').value = dateStr;
+            document.getElementById('filter-end-date').value = dateStr;
+            document.getElementById('docDate').value = dateStr;
+            document.getElementById('prod-date').value = dateStr;
+            document.getElementById('plan-date').value = dateStr;
+            document.getElementById('historyStartDate').value = dateStr;
+            document.getElementById('historyEndDate').value = dateStr;
+            document.getElementById('dashStartDate').value = dateStr;
+            document.getElementById('dashEndDate').value = dateStr;
+        }
+        setDefaultDates();
+
+        window.navigateTo = function(subPageId) {
+            document.querySelectorAll('.main-page').forEach(page => {
+                page.classList.add('hidden');
+            });
+            const targetPage = document.getElementById('page-' + subPageId);
+            if (targetPage) {
+                targetPage.classList.remove('hidden');
+            }
+            const navBtns = { 'record': 'navRecordBtn', 'history': 'navHistoryBtn', 'dashboard': 'navDashboardBtn' };
+            Object.keys(navBtns).forEach(key => {
+                const btn = document.getElementById(navBtns[key]);
+                if (btn) {
+                    if (key === subPageId) {
+                        btn.className = "bg-indigo-700 px-3 py-1.5 sm:py-2 rounded-lg font-semibold text-white whitespace-nowrap";
+                    } else {
+                        btn.className = "hover:text-indigo-300 px-3 py-1.5 sm:py-2 rounded-lg font-semibold text-slate-300 whitespace-nowrap";
+                    }
+                }
+            });
+            if(subPageId === 'dashboard') {
+                calculateStaffDashboard();
+            }
+        };
+
+        window.navigateToProdTab = function(tabId) {
+            document.querySelectorAll('.prod-sub-page').forEach(page => page.classList.add('hidden'));
+            const target = document.getElementById(`prod-${tabId}-subtab`);
+            if(target) target.classList.remove('hidden');
+
+            const btnMap = {
+                'plan': 'navProdPlanBtn',
+                'record': 'navProdRecordBtn',
+                'dashboard': 'navProdDashboardBtn'
+            };
+
+            Object.keys(btnMap).forEach(key => {
+                const btn = document.getElementById(btnMap[key]);
+                if(btn) {
+                    if(key === tabId) {
+                        btn.className = "bg-emerald-600 px-3 py-1.5 sm:py-2 rounded-lg font-semibold text-white transition-all shadow-sm whitespace-nowrap";
+                    } else {
+                        btn.className = "hover:text-emerald-200 px-3 py-1.5 sm:py-2 rounded-lg font-semibold text-emerald-100 transition-all whitespace-nowrap";
+                    }
+                }
+            });
+
+            if(tabId === 'record') {
+                autoFetchPlanForRecord();
+            } else if(tabId === 'dashboard') {
+                calculateProductionDashboard();
+            }
+        };
+
+        function exportToExcel(data, fileName, sheetName) {
+            if(!data || data.length === 0) {
+                triggerAlert("เตือน", "ไม่มีข้อมูลเพื่อส่งออกเป็น Excel");
+                return;
+            }
+            const worksheet = XLSX.utils.json_to_sheet(data);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
+            XLSX.writeFile(workbook, `${fileName}.xlsx`);
+            triggerAlert("สำเร็จ", `ดาวน์โหลดไฟล์ ${fileName}.xlsx เรียบร้อย`);
+        }
+
+        const dateModeRadios = document.querySelectorAll('input[name="date-mode"]');
+        dateModeRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                const mode = e.target.value;
+                const endDateBox = document.getElementById('end-date-box');
+                const startDateLabel = document.getElementById('start-date-label');
+                if (mode === 'daily') {
+                    endDateBox.classList.add('hidden');
+                    startDateLabel.innerText = "วันที่:";
+                } else {
+                    endDateBox.classList.remove('hidden');
+                    startDateLabel.innerText = "เริ่มวันที่:";
+                }
+                filterAndRenderRepairs();
+            });
+        });
+
+        document.getElementById('filter-start-date').addEventListener('change', filterAndRenderRepairs);
+        document.getElementById('filter-end-date').addEventListener('change', filterAndRenderRepairs);
+        document.getElementById('search-input').addEventListener('input', filterAndRenderRepairs);
+        document.getElementById('filter-status').addEventListener('change', filterAndRenderRepairs);
+
+        document.getElementById('clear-date-btn').addEventListener('click', () => {
+            document.getElementById('filter-start-date').value = "";
+            document.getElementById('filter-end-date').value = "";
+            filterAndRenderRepairs();
+        });
+
+        async function generateTicketID() {
+            const now = new Date();
+            const yy = String(now.getFullYear()).slice(-2);
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const dateStr = `${yy}${mm}${dd}`;
+            const filterDateStr = `${now.getFullYear()}-${mm}-${dd}`;
+            try {
+                const q = query(repairsRef, orderByChild('filter_date'), equalTo(filterDateStr));
+                const snapshot = await get(q);
+                let count = 0;
+                if (snapshot.exists()) count = Object.keys(snapshot.val()).length;
+                document.getElementById('ticket_id').value = `MT-${dateStr}-${String(count + 1).padStart(2, '0')}`;
+            } catch {
+                document.getElementById('ticket_id').value = `MT-${dateStr}-${Math.floor(10 + Math.random() * 90)}`;
+            }
+        }
+        generateTicketID();
+
+        document.getElementById('image_file').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    document.getElementById('image-preview').src = event.target.result;
+                    document.getElementById('upload-placeholder').classList.add('hidden');
+                    document.getElementById('image-preview-container').classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        document.getElementById('remove-image-btn').addEventListener('click', function() {
+            document.getElementById('image_file').value = "";
+            document.getElementById('upload-placeholder').classList.remove('hidden');
+            document.getElementById('image-preview-container').classList.add('hidden');
+        });
+
+        async function uploadImageToImgBB(file) {
+            if (!file || !IMGBB_API_KEY) return "-";
+            try {
+                const formData = new FormData();
+                formData.append("image", file);
+                const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: "POST", body: formData });
+                const resData = await res.json();
+                return resData.success ? resData.data.url : "-";
+            } catch { return "-"; }
+        }
+
+        async function sendTelegramAlert(data) {
+            if (!TELEGRAM_BOT_TOKEN) return;
+            let pEmoji = data.priority === 'ด่วนที่สุด' ? '🔴 <b>วิกฤต! (ด่วนที่สุด)</b>' : (data.priority === 'ด่วน' ? '🟡 <b>ด่วน</b>' : '🟢 ปกติ');
+            
+            let message = `⚙️ <b>[แจ้งซ่อมใหม่เข้าระบบ]</b>\n\n` +
+                          `• <b>เลขใบงาน:</b> <code>${data.ticket_id}</code>\n` +
+                          `• <b>ผู้แจ้ง:</b> ${data.reporter_name} (${data.department})\n` +
+                          `• <b>เครื่องจักร/อุปกรณ์:</b> ${data.machine_name}\n` +
+                          `• <b>สถานที่/ไลน์ผลิต:</b> ${data.location}\n` +
+                          `• <b>ความเร่งด่วน:</b> ${pEmoji}\n` +
+                          `• <b>อาการชำรุด:</b> ${data.details}\n` +
+                          `• <b>เวลาแจ้งซ่อม:</b> ${data.timestamp}\n`;
+            if(data.image_url !== "-") message += `• <b>รูปภาพแนบ:</b> <a href="${data.image_url}">คลิกเพื่อดูรูป</a>\n`;
+
+            const keyboard = {
+                inline_keyboard: [
+                    [
+                        {
+                            text: "🛠️ กดรับงานซ่อมนี้",
+                            callback_data: `accept_${data.key}`
+                        }
+                    ]
+                ]
+            };
+
+            try {
+                await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        chat_id: TELEGRAM_CHAT_ID, 
+                        text: message, 
+                        parse_mode: 'HTML',
+                        reply_markup: keyboard
+                    })
+                });
+            } catch (err) { console.error(err); }
+        }
+
+        window.openModal = async function(key) {
+            const snapshot = await get(ref(db, `repair_tickets/${key}`));
+            if(snapshot.exists()) {
+                const data = snapshot.val();
+                document.getElementById('modal-ticket-key').value = key;
+                document.getElementById('modal-status').value = data.status;
+                document.getElementById('modal-technician').value = data.technician === "-" ? "" : data.technician;
+                document.getElementById('modal-cost').value = data.cost || 0;
+                document.getElementById('modal-approver').value = data.approver_name || "";
+                document.getElementById('modal-tech-notes').value = data.tech_notes === "-" ? "" : data.tech_notes;
+                document.getElementById('modal-time-logs').innerText = `เวลาแจ้งเข้า: ${data.timestamp}`;
+                document.getElementById('action-modal').classList.remove('hidden');
+            }
+        };
+
+        window.approveRepair = async function(key) {
+            const approverName = prompt("กรุณาระบุชื่อผู้ตรวจรับงาน:");
+            if (!approverName || approverName.trim() === "") {
+                triggerAlert("เตือน", "ต้องระบุชื่อผู้ตรวจรับงานเพื่อปิดงานซ่อม");
+                return;
+            }
+
+            try {
+                const snapshot = await get(ref(db, `repair_tickets/${key}`));
+                if (!snapshot.exists()) return;
+                
+                const ticketData = snapshot.val();
+                const approveTime = new Date().toLocaleString('th-TH');
+
+                const updatedData = {
+                    ...ticketData,
+                    status: "ซ่อมเสร็จสิ้น",
+                    approver_name: approverName.trim(),
+                    approve_time: approveTime
+                };
+
+                await update(ref(db, `repair_tickets/${key}`), {
+                    status: "ซ่อมเสร็จสิ้น",
+                    approver_name: approverName.trim(),
+                    approve_time: approveTime
+                });
+
+                await sendTelegramApproveAlert(updatedData);
+                triggerAlert("สำเร็จ", "ตรวจรับงานเรียบร้อย ปิดใบแจ้งซ่อมสมบูรณ์");
+            } catch (err) {
+                triggerAlert("ผิดพลาด", "ไม่สามารถตรวจรับงานได้: " + err.message);
+            }
+        };
+
+        window.closeModal = function() { document.getElementById('action-modal').classList.add('hidden'); };
+        document.getElementById('close-modal-btn').addEventListener('click', window.closeModal);
+        document.getElementById('close-modal-cancel-btn').addEventListener('click', window.closeModal);
+
+        document.getElementById('modal-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const key = document.getElementById('modal-ticket-key').value;
+            const updatedStatus = document.getElementById('modal-status').value;
+            const approverInput = document.getElementById('modal-approver').value.trim();
+            
+            let updatePayload = {
+                status: updatedStatus,
+                technician: document.getElementById('modal-technician').value.trim() || "-",
+                cost: parseFloat(document.getElementById('modal-cost').value) || 0,
+                tech_notes: document.getElementById('modal-tech-notes').value.trim()
+            };
+
+            if (approverInput !== "") {
+                updatePayload.approver_name = approverInput;
+                updatePayload.approve_time = new Date().toLocaleString('th-TH');
+            } else if (updatedStatus === "ซ่อมเสร็จสิ้น") {
+                updatePayload.approver_name = "ช่างผู้ปิดงาน";
+                updatePayload.approve_time = new Date().toLocaleString('th-TH');
+            }
+
+            await update(ref(db, `repair_tickets/${key}`), updatePayload);
+            
+            const snapshot = await get(ref(db, `repair_tickets/${key}`));
+            const fullTicketData = snapshot.val();
+
+            if (updatedStatus === "รอตรวจรับงาน") {
+                await saveReportAndNotifyTelegram(key);
+            } else if (updatedStatus === "ซ่อมเสร็จสิ้น" || approverInput !== "") {
+                await sendTelegramApproveAlert(fullTicketData);
+                triggerAlert("สำเร็จ", "บันทึกข้อมูลและแจ้งเตือน Telegram เรียบร้อย");
+            } else {
+                triggerAlert("สำเร็จ", "บันทึกข้อมูลงานช่างเรียบร้อย");
+            }
+
+            window.closeModal();
+        });
+
+        document.getElementById('repair-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = true;
+            await generateTicketID();
+            const imageFile = document.getElementById('image_file').files[0];
+            const url = await uploadImageToImgBB(imageFile);
+            const now = new Date();
+            const key = push(repairsRef).key;
+
+            const ticketData = {
+                key, ticket_id: document.getElementById('ticket_id').value,
+                reporter_name: document.getElementById('reporter_name').value.trim(),
+                department: document.getElementById('department').value,
+                machine_name: document.getElementById('machine_name').value,
+                location: document.getElementById('location').value,
+                priority: document.querySelector('input[name="priority"]:checked').value,
+                details: document.getElementById('details').value.trim(), image_url: url,
+                status: "รอดำเนินการ", technician: "-", cost: 0, tech_notes: "-",
+                timestamp: now.toLocaleString('th-TH'),
+                filter_date: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+            };
+
+            await set(ref(db, `repair_tickets/${key}`), ticketData);
+            triggerAlert("สำเร็จ", "บันทึกใบแจ้งซ่อมแล้ว");
+            await sendTelegramAlert(ticketData);
+            document.getElementById('repair-form').reset();
+            document.getElementById('remove-image-btn').click();
+            generateTicketID();
+            submitBtn.disabled = false;
+        });
+
+        onValue(repairsRef, (snapshot) => {
+            mockDatabase = [];
+            if (snapshot.exists()) {
+                Object.keys(snapshot.val()).forEach(k => mockDatabase.push(snapshot.val()[k]));
+                mockDatabase.sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp));
+            }
+            filterAndRenderRepairs();
+        });
+
+        function filterAndRenderRepairs() {
+            const search = document.getElementById('search-input').value.toLowerCase();
+            const statusFilter = document.getElementById('filter-status').value;
+            const startDate = document.getElementById('filter-start-date').value;
+            const endDate = document.getElementById('filter-end-date').value;
+            const dateMode = document.querySelector('input[name="date-mode"]:checked')?.value || 'daily';
+
+            let filtered = mockDatabase.filter(item => {
+                const matchSearch = item.ticket_id.toLowerCase().includes(search) || 
+                                    item.machine_name.toLowerCase().includes(search) ||
+                                    item.reporter_name.toLowerCase().includes(search) ||
+                                    item.details.toLowerCase().includes(search) ||
+                                    (item.technician && item.technician.toLowerCase().includes(search));
+                const matchStatus = statusFilter === "ทั้งหมด" || item.status === statusFilter;
+                
+                let matchDate = true;
+                if (dateMode === 'daily' && startDate) {
+                    matchDate = item.filter_date === startDate;
+                } else if (dateMode === 'range') {
+                    if (startDate && endDate) {
+                        matchDate = item.filter_date >= startDate && item.filter_date <= endDate;
+                    } else if (startDate) {
+                        matchDate = item.filter_date >= startDate;
+                    } else if (endDate) {
+                        matchDate = item.filter_date <= endDate;
+                    }
+                }
+                return matchSearch && matchStatus && matchDate;
+            });
+
+            renderRepairList(filtered);
+            updateRepairDashboard(filtered);
+        }
+
+        function renderRepairList(list) {
+            const container = document.getElementById('repair-list-container');
+            if (list.length === 0) {
+                container.innerHTML = `<div class="p-8 text-center text-slate-400 bg-slate-50 rounded-xl border border-slate-100">ไม่พบรายการแจ้งซ่อมตามเงื่อนไข</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(item => {
+                let badgeClass = item.status === 'รอดำเนินการ' ? 'bg-amber-100 text-amber-800' :
+                                 (item.status === 'กำลังดำเนินการ' ? 'bg-blue-100 text-blue-800' :
+                                 (item.status === 'รอตรวจรับงาน' ? 'bg-indigo-100 text-indigo-800' :
+                                 (item.status === 'ซ่อมเสร็จสิ้น' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600')));
+                
+                return `
+                    <div class="p-3.5 bg-white rounded-xl border border-slate-200 shadow-sm hover:border-blue-300 transition-all">
+                        <div class="flex justify-between items-start gap-2">
+                            <div>
+                                <span class="font-mono text-xs font-bold text-blue-600">${item.ticket_id}</span>
+                                <h4 class="font-bold text-xs sm:text-sm text-slate-800 mt-0.5">${item.machine_name}</h4>
+                            </div>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${badgeClass}">${item.status}</span>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-1 line-clamp-2">${item.details}</p>
+                        <div class="mt-2.5 pt-2 border-t border-slate-100 flex flex-wrap justify-between items-center text-[11px] text-slate-400 gap-1">
+                            <span>ผู้แจ้ง: ${item.reporter_name} (${item.department})</span>
+                            <div class="flex gap-1.5">
+                                <button onclick="openModal('${item.key}')" class="text-blue-600 hover:underline font-semibold">🛠️ จัดการ</button>
+                                ${item.status === 'รอตรวจรับงาน' ? `<button onclick="approveRepair('${item.key}')" class="text-emerald-600 hover:underline font-semibold">✅ ตรวจรับงาน</button>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateRepairDashboard(list) {
+            document.getElementById('dash-total-tickets').innerText = `${list.length} ใบ`;
+            const pending = list.filter(i => i.status === 'รอดำเนินการ' || i.status === 'กำลังดำเนินการ').length;
+            document.getElementById('dash-pending-tickets').innerText = `${pending} ใบ`;
+            
+            const totalCost = list.reduce((sum, i) => sum + (parseFloat(i.cost) || 0), 0);
+            document.getElementById('dash-total-cost').innerText = `${totalCost.toLocaleString()} บาท`;
+        }
+
+        autoFetchPlanForRecord();
+    </script>
+</body>
+</html>
